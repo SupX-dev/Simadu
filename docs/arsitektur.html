@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Arsitektur SIMADU API</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 26px 28px; width: 980px;
+    background: #0b1020; color: #e6edf7;
+    font-family: "Segoe UI", system-ui, sans-serif;
+  }
+  h1 { font-size: 19px; margin: 0 0 2px; }
+  .sub { font: 11px/1.6 ui-monospace, Consolas, monospace; color: #8fa3bf; margin-bottom: 18px; }
+  .row { display: flex; gap: 16px; align-items: stretch; }
+  .col { flex: 1; }
+  .box {
+    background: #111a2e; border: 1px solid #263453; border-radius: 9px;
+    padding: 10px 13px; text-align: center;
+  }
+  .box b { display: block; font-size: 12.5px; }
+  .box small { display: block; font-size: 10.5px; color: #8fa3bf; margin-top: 3px; }
+  .consumer { border-color: #3b82f6; background: #0e1a33; }
+  .arrow { text-align: center; color: #64748b; font-size: 16px; line-height: 1; padding: 7px 0; }
+  .arrow small {
+    display: block; font: 9.5px/1.4 ui-monospace, Consolas, monospace;
+    color: #93a5c2; letter-spacing: 0.04em; margin-top: 3px;
+  }
+  .api {
+    border: 1px solid #2f4266; border-radius: 12px; padding: 13px;
+    background: #0c1526;
+  }
+  .api > .title {
+    font: 600 11px/1 ui-monospace, Consolas, monospace; color: #7dd3fc;
+    letter-spacing: 0.12em; text-transform: uppercase; margin: 0 0 10px;
+  }
+  .layer {
+    display: flex; align-items: center; gap: 10px;
+    background: #101c31; border: 1px solid #23314d; border-radius: 8px;
+    padding: 8px 11px; margin-bottom: 7px;
+  }
+  .layer .tag {
+    flex: 0 0 108px; font: 600 10px/1 ui-monospace, Consolas, monospace;
+    color: #38bdf8; text-transform: uppercase; letter-spacing: 0.06em;
+  }
+  .layer .txt { font-size: 11.5px; color: #c7d6ea; text-align: left; }
+  .layer .txt em { color: #93c5fd; font-style: normal; }
+  .side { flex: 0 0 236px; }
+  .side .box { text-align: left; margin-bottom: 8px; }
+  .side .box b { font-size: 11.5px; }
+  .side .box small { font-size: 10px; }
+  .store { border-color: #a16207; background: #1c1508; }
+  .store b { color: #fbbf24; }
+  .legend { margin-top: 16px; font: 10.5px/1.6 ui-monospace, Consolas, monospace; color: #7c8db0; }
+  .note { margin-top: 10px; font-size: 11px; color: #94a3b8; }
+</style>
+</head>
+<body>
+  <h1>Arsitektur SIMADU API — pola consumer–provider berlapis</h1>
+  <div class="sub">UTS Web Service Engineering 20261 · Node.js 24 · Express 5 · REST/JSON · Bearer token opaque</div>
+
+  <div class="row">
+    <div class="col box consumer"><b>Aplikasi Web (SPA)</b><small>consumer 1 — dosen/mahasiswa</small></div>
+    <div class="col box consumer"><b>Aplikasi Mobile</b><small>consumer 2 — Android/iOS</small></div>
+    <div class="col box consumer"><b>Postman / Swagger UI</b><small>consumer 3 — pengujian kontrak</small></div>
+  </div>
+
+  <div class="arrow">▼<small>HTTP/1.1 · JSON · Authorization: Bearer &lt;token&gt; · (HTTPS/TLS opsional di produksi)</small></div>
+
+  <div class="row">
+    <div class="col api">
+      <div class="title">Express 5 — app.cjs (provider)</div>
+
+      <div class="layer">
+        <span class="tag">Middleware</span>
+        <span class="txt">security headers → <em>express.json({limit:16kb})</em> → auth Bearer → validator field → error handler terpusat</span>
+      </div>
+      <div class="layer">
+        <span class="tag">Router</span>
+        <span class="txt"><em>/api/auth</em> (login, me, logout) · <em>/api/pengaduan</em> (GET, POST, PUT, PATCH status, DELETE)</span>
+      </div>
+      <div class="layer">
+        <span class="tag">Controller</span>
+        <span class="txt">menerima req.validated, memanggil service, memformat respons JSON + status HTTP + header Location</span>
+      </div>
+      <div class="layer">
+        <span class="tag">Service</span>
+        <span class="txt">aturan bisnis: kepemilikan data, peran, transisi status (hanya <em>diajukan</em> yang boleh diubah/dihapus)</span>
+      </div>
+      <div class="layer" style="margin-bottom:0">
+        <span class="tag">Repository</span>
+        <span class="txt">akses data murni (CRUD) ke penyimpanan in-memory; identitas pemilik &amp; id dibuat server</span>
+      </div>
+    </div>
+
+    <div class="side">
+      <div class="box"><b>Auth Service</b><small>scrypt password, token opaque acak 64 hex, digest SHA-256, TTL 60 menit, throttle login</small></div>
+      <div class="box"><b>Dokumentasi</b><small><code>/docs</code> Swagger UI · <code>/openapi.json</code> OpenAPI 3.1</small></div>
+      <div class="box"><b>Observability</b><small><code>/health</code> status layanan</small></div>
+      <div class="box store"><b>Data uji (in-memory)</b><small>3 user: mahasiswa1, mahasiswa2, admin1<br>3 pengaduan awal (id 1–3)</small></div>
+    </div>
+  </div>
+
+  <div class="arrow">▼<small>repository memanggil fungsi in-memory (array) — mudah diganti adapter database</small></div>
+
+  <div class="box store"><b>Penyimpanan sementara proses Node</b><small>data hilang saat server di-restart; disiapkan adapter PostgreSQL/MySQL untuk produksi</small></div>
+
+  <div class="legend">Alur satu request: consumer → middleware keamanan → router → controller → service (cek peran + kepemilikan) → repository → service → controller → respons JSON.</div>
+  <div class="note">Pemisahan lapisan membuat aturan otorisasi tidak tersebar di route dan memudahkan pengujian per lapisan.</div>
+</body>
+</html>

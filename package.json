@@ -1,0 +1,22 @@
+{
+  "name": "simadu-api",
+  "version": "1.0.0",
+  "private": true,
+  "description": "SIMADU API - REST API layanan informasi dan pengaduan mahasiswa (UTS Web Service Engineering 20261)",
+  "main": "app.cjs",
+  "type": "commonjs",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "start": "node server.cjs",
+    "dev": "node --watch server.cjs",
+    "docs": "node scripts/generate-openapi.cjs",
+    "test:api": "node tests/run-tests.cjs",
+    "verify": "npm run docs && npm run test:api"
+  },
+  "dependencies": {
+    "express": "5.3.0",
+    "swagger-ui-express": "5.0.1"
+  }
+}

@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Laporan UTS SIMADU API — Web Service Engineering 20261</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: #0b1020; }
+  body { width: 940px; padding: 26px 30px 34px; color: #e6edf7;
+         font-family: "Segoe UI", system-ui, -apple-system, sans-serif; }
+  h1 { font-size: 24px; margin: 0 0 4px; letter-spacing: -0.01em; }
+  h2 { font-size: 16px; margin: 22px 0 8px; padding-bottom: 6px; border-bottom: 1px solid #24314d; }
+  h3 { font-size: 13px; margin: 14px 0 6px; color: #bfdbfe; }
+  p, li { font-size: 12px; line-height: 1.6; color: #c7d6ea; }
+  ul { margin: 6px 0 0 18px; padding: 0; }
+  .sub { font: 12px/1.5 ui-monospace, Consolas, monospace; color: #8fa3bf; margin-bottom: 4px; }
+  .meta { font: 10.5px/1.5 ui-monospace, Consolas, monospace; color: #64748b; margin-bottom: 14px; }
+  .cover {
+    background: linear-gradient(135deg, #0d1b33, #112544 55%, #0d1b33);
+    border: 1px solid #2f4266; border-radius: 12px; padding: 20px 22px; margin-bottom: 18px;
+  }
+  .cover .kicker { font: 600 10.5px/1 ui-monospace, Consolas, monospace; letter-spacing: 0.16em;
+                   text-transform: uppercase; color: #7dd3fc; margin-bottom: 8px; }
+  .cover h1 { font-size: 26px; }
+  .identitas { margin-top: 12px; font: 11.5px/2 ui-monospace, Consolas, monospace; color: #93a5c2; }
+  .identitas span { display: inline-block; }
+  table { width: 100%; border-collapse: collapse; margin: 8px 0 4px; }
+  th, td { border: 1px solid #263453; padding: 5px 8px; font-size: 11px; text-align: left; vertical-align: top; }
+  th { background: #10203a; color: #dbe6f5; font-weight: 600; }
+  td { background: #101a2d; color: #c3d3e8; }
+  tr.ok td { color: #bbf7d0; }
+  tr.bad td { color: #fecaca; }
+  pre {
+    background: #0a1222; border: 1px solid #1e2a44; border-radius: 7px; padding: 10px 12px;
+    font: 10.5px/1.55 ui-monospace, Consolas, "Courier New", monospace; color: #cbd5e1;
+    white-space: pre-wrap; word-break: break-word; margin: 6px 0 0;
+  }
+  code { font: 10.5px/1.4 ui-monospace, Consolas, monospace; color: #93c5fd; }
+  .note { font: 10.5px/1.5 ui-monospace, Consolas, monospace; color: #8296b3; margin-top: 6px; }
+  figure.shot { margin: 12px 0 16px; break-inside: avoid; }
+  figure.shot img { width: 100%; height: auto; border: 1px solid #24314d; border-radius: 7px; }
+  figcaption { font: 10px/1.5 ui-monospace, Consolas, monospace; color: #8fa3bf; margin-top: 4px; }
+  .badge-ok { display: inline-block; background: #14532d; color: #bbf7d0; border-radius: 999px;
+              padding: 2px 9px; font: 600 10px/1.5 ui-monospace, Consolas, monospace; }
+  .footer { margin-top: 22px; padding-top: 10px; border-top: 1px solid #1e2a44;
+            font: 10px/1.6 ui-monospace, Consolas, monospace; color: #64748b; }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <div class="kicker">Laporan Ujian Tengah Semester</div>
+  <h1>SIMADU — System Layanan Informasi dan Pengaduan Mahasiswa</h1>
+  <div class="sub">REST API · Node.js 24 · Express 5.3.0 · OpenAPI 3.1 · Bearer token opaque</div>
+  <div class="meta">Mata kuliah Web Service Engineering 20261 · 19 November 2026</div>
+  <div class="identitas">
+    Nama&nbsp;&nbsp;: ______________________________<br>
+    NIM&nbsp;&nbsp;&nbsp;: ______________________________<br>
+    Kelas&nbsp;: ______________________________
+  </div>
+</div>
+
+<h2>1. Ringkasan dan ruang lingkup</h2>
+<p>SIMADU API menyediakan layanan informasi dan pengaduan mahasiswa melalui REST/JSON dengan dua aktor: <strong>Mahasiswa</strong> dan <strong>Administrator</strong>. Aplikasi dibangun berlapis agar aturan otorisasi terpusat di service, bukan tersebar di route. Seluruh identitas pemilik dan id dibuat server — klien tidak boleh mengirimkannya.</p>
+<table>
+  <tr><th style="width:22%">Aspek</th><th>Keputusan</th></tr>
+  <tr><td>Runtime &amp; framework</td><td>Node.js 24, Express 5.3.0, CommonJS (<code>.cjs</code>), dependensi <code>--save-exact</code></td></tr>
+  <tr><td>Pemisahan app/server</td><td><code>app.cjs</code> tanpa listener + <code>server.cjs</code> sebagai listener agar pengujian tidak mengikat port</td></tr>
+  <tr><td>Basis data</td><td>In-memory (Map/array) untuk lab; adapter database disiapkan sebagai pengembangan</td></tr>
+  <tr><td>Dokumentasi</td><td><code>src/openapi.cjs</code> sebagai sumber tunggal → <code>docs/openapi.json</code>, Swagger UI di <code>/docs</code></td></tr>
+  <tr><td>Bukti uji</td><td>17 skenario otomatis (<code>tests/run-tests.cjs</code>) + tangkapan layar per kasus</td></tr>
+</table>
+
+<h2>2. Desain arsitektur</h2>
+<figure class="shot">
+  <img src="docs/bukti-arsitektur.png" alt="Diagram arsitektur SIMADU API">
+  <figcaption>Pola consumer–provider berlapis: tiga klien (web, mobile, Postman/Swagger) → Express → middleware → router → controller → service → repository → penyimpanan.</figcaption>
+</figure>
+<table>
+  <tr><th style="width:16%">Lapisan</th><th>Tanggung jawab</th><th style="width:24%">Berkas</th></tr>
+  <tr><td>Middleware</td><td>Header keamanan, parser JSON 16kb, autentikasi Bearer, validasi field, error handler terpusat</td><td>src/middleware/*.cjs</td></tr>
+  <tr><td>Router</td><td>Pemetaan URL + metode ke controller; memisahkan kontrak HTTP dari logika</td><td>src/routes/*.cjs</td></tr>
+  <tr><td>Controller</td><td>Membaca req.validated, memanggil service, menyusun respons JSON + status code</td><td>src/controllers/*.cjs</td></tr>
+  <tr><td>Service</td><td>Aturan bisnis: peran, kepemilikan data, transisi status</td><td>src/services/*.cjs</td></tr>
+  <tr><td>Repository</td><td>Akses data murni (CRUD) ke penyimpanan in-memory</td><td>src/repositories/*.cjs</td></tr>
+</table>
+
+<h2>3. Desain API dan sumber daya</h2>
+<h3>Tabel endpoint</h3>
+<table>
+  <tr><th style="width:8%">#</th><th style="width:9%">Metode</th><th style="width:34%">Path</th><th>Keterangan</th><th style="width:12%">Auth</th></tr>
+  <tr><td>1</td><td><strong>POST</strong></td><td><code>/api/auth/login</code></td><td>Autentikasi pengguna</td><td>Publik</td></tr>
+  <tr><td>2</td><td><strong>GET</strong></td><td><code>/api/auth/me</code></td><td>Identitas pemilik token aktif</td><td>Bearer</td></tr>
+  <tr><td>3</td><td><strong>POST</strong></td><td><code>/api/auth/logout</code></td><td>Mencabut token di sisi server</td><td>Bearer</td></tr>
+  <tr><td>4</td><td><strong>GET</strong></td><td><code>/api/pengaduan</code></td><td>Daftar pengaduan sesuai hak akses</td><td>Bearer</td></tr>
+  <tr><td>5</td><td><strong>POST</strong></td><td><code>/api/pengaduan</code></td><td>Tambah pengaduan baru</td><td>Bearer</td></tr>
+  <tr><td>6</td><td><strong>GET</strong></td><td><code>/api/pengaduan/{id}</code></td><td>Detail satu pengaduan</td><td>Bearer</td></tr>
+  <tr><td>7</td><td><strong>PUT</strong></td><td><code>/api/pengaduan/{id}</code></td><td>Ubah judul, kategori, deskripsi</td><td>Bearer</td></tr>
+  <tr><td>8</td><td><strong>DELETE</strong></td><td><code>/api/pengaduan/{id}</code></td><td>Hapus pengaduan</td><td>Bearer</td></tr>
+  <tr><td>9</td><td><strong>PATCH</strong></td><td><code>/api/pengaduan/{id}/status</code></td><td>Perbarui status penanganan</td><td>Bearer</td></tr>
+</table>
+
+<h3>Model data pengaduan</h3>
+<pre>{
+  "id": 4,
+  "judul": "Kondisi toilet gedung F rusak",
+  "kategori": "Fasilitas",            // Fasilitas | Nilai | Lingkungan | Kesehatan
+  "deskripsi": "Toilet lantai 1 ...",
+  "status": "diajukan",               // diajukan -> diproses -> selesai
+  "mahasiswaId": "MHS0001",           // diisi server dari token
+  "createdAt": "2026-11-19T04:15:21.379Z",
+  "updatedAt": "2026-11-19T04:15:21.379Z"
+}</pre>
+<p class="note">Hanya pengaduan berstatus <code>diajukan</code> yang boleh diubah (PUT) atau dihapus pemiliknya. Perubahan status hanya oleh administrator.</p>
+
+<h3>Format respons dan error</h3>
+<pre>Sukses : { "success": true,  "data": { ... } }
+Error  : { "success": false, "error": { "code": "VALIDATION_ERROR", "message": "Judul wajib diisi", "details": [...] }, "traceId": "..." }</pre>
+<p class="note">Kode status dipakai: 200 OK, 201 Created, 204 No Content, 400 VALIDATION_ERROR, 401 UNAUTHORIZED/TOKEN_EXPIRED, 403 FORBIDDEN, 404 NOT_FOUND, 415 UNSUPPORTED_MEDIA_TYPE, 429 RATE_LIMITED.</p>
+
+<h2>4. Keamanan</h2>
+<h3>Matriks keamanan</h3>
+<table>
+  <tr><th style="width:20%">Kontrol</th><th>Penerapan</th><th style="width:20%">Bukti / berkas</th></tr>
+  <tr><td>Penyimpanan password</td><td>Salt acak 16 byte + scrypt (N=16384, r=8, p=1, keylen=64); verifikasi <code>timingSafeEqual</code>. Tidak ada plaintext.</td><td><code>src/repositories/userRepository.cjs</code></td></tr>
+  <tr><td>Token sesi</td><td>Opaque <code>crypto.randomBytes(32)</code> → 64 hex; server hanya menyimpan digest SHA-256, TTL 60 menit</td><td><code>src/services/authService.cjs</code></td></tr>
+  <tr><td>Throttle login</td><td>Maks. 5 kegagalan per IP per 60 detik → 429 <code>RATE_LIMITED</code>, counter reset saat sukses</td><td><code>src/services/authService.cjs</code></td></tr>
+  <tr><td>Header keamanan</td><td><code>X-Content-Type-Options: nosniff</code>, <code>X-Frame-Options: DENY</code>, <code>Referrer-Policy: no-referrer</code>, <code>Cache-Control: no-store</code>; <code>x-powered-by</code> dimatikan</td><td><code>src/middleware/securityHeaders.cjs</code></td></tr>
+  <tr><td>Validasi input</td><td>Content-Type wajib JSON (415), body ≤ 16kb, allow-list field (field asing → 400), validasi tipe/panjang/enum</td><td><code>src/middleware/validation.cjs</code></td></tr>
+  <tr><td>Otorisasi</td><td>Peran + kepemilikan data diperiksa di service sebelum repository dipanggil</td><td><code>src/middleware/auth.cjs</code>, <code>src/services/pengaduanService.cjs</code></td></tr>
+  <tr><td>Batas jaringan</td><td>Listener hanya 127.0.0.1:3000 (loopback), tidak terbuka ke jaringan lab</td><td><code>server.cjs</code>, <code>src/config.cjs</code></td></tr>
+</table>
+
+<h3>Matriks hak akses per aktor</h3>
+<table>
+  <tr><th style="width:14%">Aktor</th><th style="width:22%">Auth &amp; profil</th><th>Pengaduan</th><th style="width:26%">Ditolak</th></tr>
+  <tr><td>Mahasiswa</td><td>Login & profil sendiri</td><td>Hanya pengaduan miliknya (NIM sendiri), dapat membuat dan mengubah selama status diajukan</td><td>403 saat menyentuh data orang lain, ubah status, atau hapus</td></tr>
+  <tr><td>Administrator</td><td>Login & profil sendiri</td><td>Semua pengaduan: baca, ubah, hapus, ubah status</td><td>Tidak membuat pengaduan atas nama mahasiswa</td></tr>
+</table>
+
+<h2>5. Hasil pengujian</h2>
+<p>Seluruh tes dijalankan terhadap server yang berjalan (<code>http://127.0.0.1:3000</code>) dengan skrip <code>tests/run-tests.cjs</code>. Ringkasan: <span class="badge-ok">17 / 17 PASS</span> — 12 skenario wajib (poin 1–12) dan 5 skenario keamanan tambahan (poin 13–17).</p>
+<table>
+  <tr><th style="width:6%">No</th><th>Skenario</th><th style="width:20%">Harapan</th><th style="width:10%">Aktual</th><th style="width:9%">Status</th></tr>
+  <tr class="ok"><td>1</td><td>Login dengan kredensial benar</td><td>200, token diterima</td><td>200</td><td>PASS</td></tr>
+  <tr class="ok"><td>2</td><td>Login dengan password salah</td><td>401</td><td>401</td><td>PASS</td></tr>
+  <tr class="ok"><td>3</td><td>Akses endpoint terlindungi tanpa token</td><td>401</td><td>401</td><td>PASS</td></tr>
+  <tr class="ok"><td>4</td><td>Akses menggunakan token tidak valid</td><td>401</td><td>401</td><td>PASS</td></tr>
+  <tr class="ok"><td>5</td><td>Mahasiswa membuat pengaduan valid</td><td>201</td><td>201</td><td>PASS</td></tr>
+  <tr class="ok"><td>6</td><td>Mahasiswa membaca pengaduan sendiri</td><td>200</td><td>200</td><td>PASS</td></tr>
+  <tr class="ok"><td>7</td><td>Mahasiswa mencoba membaca pengaduan orang lain</td><td>403</td><td>403</td><td>PASS</td></tr>
+  <tr class="ok"><td>8</td><td>Mahasiswa mengubah status pengaduan</td><td>403</td><td>403</td><td>PASS</td></tr>
+  <tr class="ok"><td>9</td><td>Admin melihat seluruh pengaduan</td><td>200</td><td>200</td><td>PASS</td></tr>
+  <tr class="ok"><td>10</td><td>Admin memperbarui status pengaduan</td><td>200</td><td>200</td><td>PASS</td></tr>
+  <tr class="ok"><td>11</td><td>Membuat pengaduan dengan field wajib kosong</td><td>400</td><td>400</td><td>PASS</td></tr>
+  <tr class="ok"><td>12</td><td>Mengakses ID pengaduan yang tidak ditemukan</td><td>404</td><td>404</td><td>PASS</td></tr>
+  <tr class="ok"><td>13</td><td>Membuat pengaduan dengan field yang tidak diperbolehkan</td><td>400</td><td>400</td><td>PASS</td></tr>
+  <tr class="ok"><td>14</td><td>Request dengan Content-Type bukan JSON</td><td>415</td><td>415</td><td>PASS</td></tr>
+  <tr class="ok"><td>15</td><td>Mahasiswa mengubah pengaduan yang bukan status diajukan</td><td>403</td><td>403</td><td>PASS</td></tr>
+  <tr class="ok"><td>16</td><td>Admin mencoba menghapus pengaduan milik mahasiswa</td><td>403</td><td>403</td><td>PASS</td></tr>
+  <tr class="ok"><td>17</td><td>Mahasiswa membaca profil sendiri via token</td><td>200</td><td>200</td><td>PASS</td></tr>
+</table>
+
+<h2>6. Bukti layar per skenario</h2>
+<p class="note">Diambil otomatis dari <code>docs/hasil-uji.html</code>; header Authorization, password, dan token disamarkan sebelum capture.</p>
+
+<figure class="shot">
+  <img src="docs/bukti-01.png" alt="Bukti poin 1">
+  <figcaption>Poin 01 — Login dengan kredensial benar · harapan 200, token diterima · aktual 200 · PASS</figcaption>
+</figure>
+
+<figure class="shot">
+  <img src="docs/bukti-02.png" alt="Bukti poin 2">
+  <figcaption>Poin 02 — Login dengan password salah · harapan 401 · aktual 401 · PASS</figcaption>
+</figure>
+
+<figure class="shot">
+  <img src="docs/bukti-03.png" alt="Bukti poin 3">
+  <figcaption>Poin 03 — Akses endpoint terlindungi tanpa token · harapan 401 · aktual 401 · PASS</figcaption>
+</figure>
+
+<figure class="shot">
+  <img src="docs/bukti-04.png" alt="Bukti poin 4">
+  <figcaption>Poin 04 — Akses menggunakan token tidak valid · harapan 401 · aktual 401 · PASS</figcaption>
+</figure>
+
+<figure class="shot">
+  <img src="docs/bukti-05.png" alt="Bukti poin 5">
+  <figcaption>Poin 05 — Mahasiswa membuat pengaduan valid · harapan 201 · aktual 201 · PASS</figcaption>
+</figure>
+
+<figure class="shot">
+  <img src="docs/bukti-06.png" alt="Bukti poin 6">
+  <figcaption>Poin 06 — Mahasiswa membaca pengaduan sendiri · harapan 200 · aktual 200 · PASS</figcaption>
+</figure>
+
+<figure class="shot">
+  <img src="docs/bukti-07.png" alt="Bukti poin 7">
+  <figcaption>Poin 07 — Mahasiswa mencoba membaca pengaduan orang lain · harapan 403 · aktual 403 · PASS</figcaption>
+</figure>
+
+<figure class="shot">
+  <img src="docs/bukti-08.png" alt="Bukti poin 8">
+  <figcaption>Poin 08 — Mahasiswa mengubah status pengaduan · harapan 403 · aktual 403 · PASS</figcaption>
+</figure>
+
+<figure class="shot">
+  <img src="docs/bukti-09.png" alt="Bukti poin 9">
+  <figcaption>Poin 09 — Admin melihat seluruh pengaduan · harapan 200 · aktual 200 · PASS</figcaption>
+</figure>
+
+<figure class="shot">
+  <img src="docs/bukti-10.png" alt="Bukti poin 10">
+  <figcaption>Poin 10 — Admin memperbarui status pengaduan · harapan 200 · aktual 200 · PASS</figcaption>
+</figure>
+
+<figure class="shot">
+  <img src="docs/bukti-11.png" alt="Bukti poin 11">
+  <figcaption>Poin 11 — Membuat pengaduan dengan field wajib kosong · harapan 400 · aktual 400 · PASS</figcaption>
+</figure>
+
+<figure class="shot">
+  <img src="docs/bukti-12.png" alt="Bukti poin 12">
+  <figcaption>Poin 12 — Mengakses ID pengaduan yang tidak ditemukan · harapan 404 · aktual 404 · PASS</figcaption>
+</figure>
+
+<figure class="shot">
+  <img src="docs/bukti-13.png" alt="Bukti poin 13">
+  <figcaption>Poin 13 — Membuat pengaduan dengan field yang tidak diperbolehkan · harapan 400 · aktual 400 · PASS</figcaption>
+</figure>
+
+<figure class="shot">
+  <img src="docs/bukti-14.png" alt="Bukti poin 14">
+  <figcaption>Poin 14 — Request dengan Content-Type bukan JSON · harapan 415 · aktual 415 · PASS</figcaption>
+</figure>
+
+<figure class="shot">
+  <img src="docs/bukti-15.png" alt="Bukti poin 15">
+  <figcaption>Poin 15 — Mahasiswa mengubah pengaduan yang bukan status diajukan · harapan 403 · aktual 403 · PASS</figcaption>
+</figure>
+
+<figure class="shot">
+  <img src="docs/bukti-16.png" alt="Bukti poin 16">
+  <figcaption>Poin 16 — Admin mencoba menghapus pengaduan milik mahasiswa · harapan 403 · aktual 403 · PASS</figcaption>
+</figure>
+
+<figure class="shot">
+  <img src="docs/bukti-17.png" alt="Bukti poin 17">
+  <figcaption>Poin 17 — Mahasiswa membaca profil sendiri via token · harapan 200 · aktual 200 · PASS</figcaption>
+</figure>
+
+<h2>7. Dokumentasi API (OpenAPI 3.1 + Swagger UI)</h2>
+<figure class="shot">
+  <img src="docs/bukti-swagger-ui.png" alt="Swagger UI SIMADU API">
+  <figcaption>Swagger UI di <code>/docs</code> menampilkan 9 operasi dalam 2 tag (Auth dan Pengaduan); tombol Authorize memakai skema <code>bearerAuth</code>.</figcaption>
+</figure>
+<p>Spesifikasi tunggal berada di <code>src/openapi.cjs</code> dan dihasilkan ulang ke <code>docs/openapi.json</code> dengan <code>node scripts/generate-openapi.cjs</code>. Endpoint <code>/openapi.json</code> menyajikan kontrak yang sama untuk konsumen mesin.</p>
+
+<h2>8. Jawaban 10 pertanyaan demonstrasi</h2>
+<table>
+  <tr><th style="width:4%">#</th><th style="width:32%">Pertanyaan</th><th>Jawaban</th></tr>
+  <tr><td>1</td><td>Apakah password disimpan plaintext?</td><td>Tidak. Salt acak 16 byte + hash scrypt (N=16384, r=8, p=1, keylen=64); nilai asli tidak pernah ditulis ke penyimpanan maupun log.</td></tr>
+  <tr><td>2</td><td>Apakah seluruh endpoint memerlukan autentikasi?</td><td>Tidak. <code>/health</code>, <code>/docs</code>, <code>/openapi.json</code>, dan <code>POST /api/auth/login</code> publik. Delapan operasi lain memerlukan <code>Authorization: Bearer &lt;token&gt;</code>.</td></tr>
+  <tr><td>3</td><td>Bagaimana klien mengetahui jenis autentikasi?</td><td>Dari OpenAPI: <code>components.securitySchemes.bearerAuth</code> bertipe <code>http</code> skema <code>bearer</code>, dipasang global pada <code>security</code>; Swagger UI menampilkan tombol Authorize.</td></tr>
+  <tr><td>4</td><td>Apakah tersedia dokumentasi interaktif?</td><td>Ya. Swagger UI di <code>/docs</code>, spesifikasi di <code>/openapi.json</code> (OpenAPI 3.1). Setiap operasi dapat dicoba dengan Try it out.</td></tr>
+  <tr><td>5</td><td>Bagaimana klien memperoleh token?</td><td><code>POST /api/auth/login</code> dengan <code>{username, password}</code> → <code>200</code> berisi <code>{token, tokenType, expiresIn, expiresAt, user}</code>. Token dikirim pada header Authorization.</td></tr>
+  <tr><td>6</td><td>Apakah token berlaku terbatas?</td><td>Ya. Token opaque 64 hex dengan TTL 60 menit (<code>TOKEN_TTL_MINUTES</code>). Setelah kedaluwarsa → 401 <code>TOKEN_EXPIRED</code>; logout mencabut token. Tidak ada refresh token.</td></tr>
+  <tr><td>7</td><td>Apakah password memakai hashing?</td><td>Ya, scrypt dari modul <code>node:crypto</code>. bcrypt/argon2 tidak dipakai agar tidak menambah dependency native.</td></tr>
+  <tr><td>8</td><td>Apakah tersedia rate limiting?</td><td>Ya, pada login: maksimal 5 kegagalan per IP per 60 detik → 429 <code>RATE_LIMITED</code>; counter direset setelah login berhasil. Belum ada rate limit global per endpoint.</td></tr>
+  <tr><td>9</td><td>Apakah tersedia HTTPS?</td><td>Belum. Layanan berjalan HTTP di loopback 127.0.0.1:3000. Untuk produksi, TLS dipasang di reverse proxy (nginx/Caddy) di depan aplikasi.</td></tr>
+  <tr><td>10</td><td>Apakah token berupa JWT?</td><td>Bukan. Token opaque acak tanpa payload; server menyimpan digest-nya. Dipilih untuk kesederhanaan lab dan memudahkan pencabutan.</td></tr>
+</table>
+
+<h2>9. Kendala dan batasan</h2>
+<ul>
+  <li><strong>Penyimpanan in-memory</strong> — data hilang saat server di-restart; adapter PostgreSQL/MySQL belum diterapkan.</li>
+  <li><strong>Belum HTTPS/TLS</strong> — hanya HTTP loopback; enkripsi transport belum diuji pada tugas ini.</li>
+  <li><strong>Rate limit hanya pada login</strong> — belum ada kuota global per endpoint atau per pengguna.</li>
+  <li><strong>Tanpa MFA dan audit log</strong> — autentikasi satu faktor, tidak ada jejak operasi administrator.</li>
+  <li><strong>Tanpa refresh token</strong> — pengguna harus login ulang setiap 60 menit.</li>
+  <li><strong>Belum ada pagination/filter lanjutan</strong> pada daftar pengaduan (hanya pemisahan berdasarkan peran).</li>
+</ul>
+
+<h2>10. Cara menjalankan dan memverifikasi</h2>
+<pre>cd simadu-api
+npm install --save-exact            # express 5.3.0 + swagger-ui-express 5.0.1 (sudah terpasang)
+node server.cjs                     # http://127.0.0.1:3000
+
+node scripts/generate-openapi.cjs   # tulis docs/openapi.json
+node tests/run-tests.cjs            # 17 skenario -> 17/17 PASS, docs/hasil-uji.json
+node scripts/render-evidence.cjs    # docs/hasil-uji.html (sumber tangkapan layar)</pre>
+<p class="note">Berkas bukti: <code>docs/bukti-01.png</code> sampai <code>docs/bukti-17.png</code>, <code>docs/bukti-ringkasan-17-poin.png</code>, <code>docs/bukti-arsitektur.png</code>, <code>docs/bukti-swagger-ui.png</code>.</p>
+
+<div class="footer">
+  Laporan dibuat dari eksekusi nyata server lokal SIMADU API pada 19 November 2026. Hasil pengujian: 17/17 PASS.
+  Data hasil uji tersimpan di <code>docs/hasil-uji.json</code>; seluruh password dan token disamarkan pada bukti.
+</div>
+</body>
+</html>

@@ -1,0 +1,19 @@
+# Dependensi
+node_modules/
+
+# Konfigurasi rahasia (jangan commit .env lokal)
+.env
+.env.local
+
+# Sertifikat TLS (jika HTTPS lokal ditambahkan)
+certs/*.key
+certs/*.crt
+
+# Log & cache
+logs/
+.cache/
+*.log
+
+# Berkas OS/editor
+.DS_Store
+Thumbs.db
