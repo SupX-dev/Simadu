@@ -1,0 +1,1037 @@
+{
+  "page": {
+    "width_mm": 210,
+    "height_mm": 297,
+    "margins_mm": {
+      "top": 22,
+      "bottom": 20,
+      "left": 20,
+      "right": 18
+    }
+  },
+  "header": "SIMADU API — Laporan UTS Web Service Engineering 20261",
+  "footer": "19 November 2026",
+  "footer_page_numbers": true,
+  "styles": [
+    {
+      "name": "SampulAtas",
+      "base": "Normal",
+      "font": "Calibri",
+      "size_pt": 11,
+      "bold": true,
+      "color": "1F4E79"
+    },
+    {
+      "name": "SampulSub",
+      "base": "Normal",
+      "font": "Calibri",
+      "size_pt": 11.5,
+      "italic": true,
+      "color": "44546A"
+    },
+    {
+      "name": "Kode",
+      "base": "Normal",
+      "font": "Consolas",
+      "size_pt": 8.5,
+      "color": "1F2937"
+    },
+    {
+      "name": "Keterangan",
+      "base": "Normal",
+      "font": "Calibri",
+      "size_pt": 9,
+      "italic": true,
+      "color": "595959"
+    },
+    {
+      "name": "Jawaban",
+      "base": "Normal",
+      "font": "Calibri",
+      "size_pt": 10.5,
+      "color": "404040"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "paragraph",
+      "text": "LAPORAN UJIAN TENGAH SEMESTER",
+      "style": "SampulAtas"
+    },
+    {
+      "type": "heading",
+      "text": "SIMADU — System Layanan Informasi dan Pengaduan Mahasiswa",
+      "level": 1
+    },
+    {
+      "type": "paragraph",
+      "text": "REST API berbasis Node.js, Express 5, dan OpenAPI 3.1 dengan autentikasi Bearer token opaque",
+      "style": "SampulSub"
+    },
+    {
+      "type": "paragraph",
+      "text": ""
+    },
+    {
+      "type": "table",
+      "header": [
+        "Item",
+        "Keterangan"
+      ],
+      "rows": [
+        [
+          "Mata kuliah",
+          "Web Service Engineering 20261"
+        ],
+        [
+          "Bentuk tugas",
+          "Ujian Tengah Semester — membangun REST API dan laporan pengujian"
+        ],
+        [
+          "Teknologi",
+          "Node.js 24, Express 5.3.0, swagger-ui-express 5.0.1, OpenAPI 3.1"
+        ],
+        [
+          "Lokasi proyek",
+          "C:\\Users\\USER\\Desktop\\WSE_UTS\\simadu-api"
+        ],
+        [
+          "Tanggal",
+          "19 November 2026"
+        ]
+      ],
+      "style": "Table Grid",
+      "header_bold": true
+    },
+    {
+      "type": "paragraph",
+      "text": ""
+    },
+    {
+      "type": "paragraph",
+      "text": "Identitas mahasiswa"
+    },
+    {
+      "type": "table",
+      "header": [
+        "Nama",
+        "NIM",
+        "Kelas"
+      ],
+      "rows": [
+        [
+          "",
+          "",
+          ""
+        ],
+        [
+          "",
+          "",
+          ""
+        ]
+      ],
+      "style": "Table Grid",
+      "header_bold": true
+    },
+    {
+      "type": "paragraph",
+      "text": ""
+    },
+    {
+      "type": "paragraph",
+      "text": "Catatan: isi kolom identitas di atas sebelum dikumpulkan."
+    },
+    {
+      "type": "page_break"
+    },
+    {
+      "type": "heading",
+      "text": "1. Ringkasan dan ruang lingkup",
+      "level": 1
+    },
+    {
+      "type": "paragraph",
+      "text": "SIMADU API menyediakan layanan informasi dan pengaduan mahasiswa melalui REST/JSON dengan dua aktor: Mahasiswa dan Administrator. Aplikasi dibangun berlapis agar aturan otorisasi terpusat di service, bukan tersebar di route. Seluruh identitas pemilik dan id dibuat server — klien tidak boleh mengirimkannya."
+    },
+    {
+      "type": "table",
+      "header": [
+        "Aspek",
+        "Keputusan"
+      ],
+      "rows": [
+        [
+          "Runtime & framework",
+          "Node.js 24, Express 5.3.0, CommonJS (.cjs), dependensi --save-exact"
+        ],
+        [
+          "Pemisahan app/server",
+          "app.cjs tanpa listener + server.cjs sebagai listener agar pengujian tidak mengikat port"
+        ],
+        [
+          "Basis data",
+          "In-memory (Map/array) untuk lab; adapter database disiapkan sebagai pengembangan"
+        ],
+        [
+          "Dokumentasi",
+          "src/openapi.cjs sebagai sumber tunggal, menghasilkan docs/openapi.json, Swagger UI di /docs"
+        ],
+        [
+          "Bukti uji",
+          "17 skenario otomatis (tests/run-tests.cjs) + tangkapan layar per kasus"
+        ]
+      ],
+      "style": "Table Grid",
+      "header_bold": true
+    },
+    {
+      "type": "heading",
+      "text": "1.1 Akun demo",
+      "level": 2
+    },
+    {
+      "type": "table",
+      "header": [
+        "username",
+        "NIM",
+        "nama",
+        "role"
+      ],
+      "rows": [
+        [
+          "mahasiswa1",
+          "MHS0001",
+          "Rani Putri",
+          "mahasiswa"
+        ],
+        [
+          "mahasiswa2",
+          "MHS0002",
+          "Budi Santoso",
+          "mahasiswa"
+        ],
+        [
+          "admin1",
+          "ADM0001",
+          "Siti Administrasi",
+          "administrator"
+        ]
+      ],
+      "style": "Table Grid",
+      "header_bold": true
+    },
+    {
+      "type": "paragraph",
+      "text": "Password akun demo tercatat di berkas .env.example (tidak ditampilkan pada laporan ini). Di memori, password disimpan sebagai hash scrypt dengan salt acak, bukan plaintext."
+    },
+    {
+      "type": "heading",
+      "text": "2. Desain arsitektur",
+      "level": 1
+    },
+    {
+      "type": "image",
+      "path": "C:\\Users\\USER\\Desktop\\WSE_UTS\\simadu-api\\docs\\bukti-arsitektur.png",
+      "width_mm": 168
+    },
+    {
+      "type": "paragraph",
+      "text": "Gambar 1. Pola consumer–provider berlapis: klien → middleware → router → controller → service → repository → penyimpanan.",
+      "style": "Keterangan"
+    },
+    {
+      "type": "table",
+      "header": [
+        "Lapisan",
+        "Tanggung jawab",
+        "Berkas"
+      ],
+      "rows": [
+        [
+          "Middleware",
+          "Header keamanan, parser JSON 16kb, autentikasi Bearer, validasi field, error handler terpusat",
+          "src/middleware/*.cjs"
+        ],
+        [
+          "Router",
+          "Pemetaan URL + metode ke controller; memisahkan kontrak HTTP dari logika",
+          "src/routes/*.cjs"
+        ],
+        [
+          "Controller",
+          "Membaca req.validated, memanggil service, menyusun respons JSON + status code",
+          "src/controllers/*.cjs"
+        ],
+        [
+          "Service",
+          "Aturan bisnis: peran, kepemilikan data, transisi status",
+          "src/services/*.cjs"
+        ],
+        [
+          "Repository",
+          "Akses data murni (CRUD) ke penyimpanan in-memory",
+          "src/repositories/*.cjs"
+        ]
+      ],
+      "style": "Table Grid",
+      "header_bold": true
+    },
+    {
+      "type": "heading",
+      "text": "3. Desain API dan sumber daya",
+      "level": 1
+    },
+    {
+      "type": "heading",
+      "text": "3.1 Tabel endpoint",
+      "level": 2
+    },
+    {
+      "type": "table",
+      "header": [
+        "#",
+        "Metode",
+        "Path",
+        "Keterangan",
+        "Auth"
+      ],
+      "rows": [
+        [
+          "1",
+          "POST",
+          "/api/auth/login",
+          "Autentikasi pengguna",
+          "Publik"
+        ],
+        [
+          "2",
+          "GET",
+          "/api/auth/me",
+          "Identitas pemilik token aktif",
+          "Bearer"
+        ],
+        [
+          "3",
+          "POST",
+          "/api/auth/logout",
+          "Mencabut token di sisi server",
+          "Bearer"
+        ],
+        [
+          "4",
+          "GET",
+          "/api/pengaduan",
+          "Daftar pengaduan sesuai hak akses",
+          "Bearer"
+        ],
+        [
+          "5",
+          "POST",
+          "/api/pengaduan",
+          "Tambah pengaduan baru",
+          "Bearer"
+        ],
+        [
+          "6",
+          "GET",
+          "/api/pengaduan/{id}",
+          "Detail satu pengaduan",
+          "Bearer"
+        ],
+        [
+          "7",
+          "PUT",
+          "/api/pengaduan/{id}",
+          "Ubah judul, kategori, deskripsi",
+          "Bearer"
+        ],
+        [
+          "8",
+          "DELETE",
+          "/api/pengaduan/{id}",
+          "Hapus pengaduan",
+          "Bearer"
+        ],
+        [
+          "9",
+          "PATCH",
+          "/api/pengaduan/{id}/status",
+          "Perbarui status penanganan",
+          "Bearer"
+        ]
+      ],
+      "style": "Table Grid",
+      "header_bold": true
+    },
+    {
+      "type": "heading",
+      "text": "3.2 Model data pengaduan",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "text": "{\n  \"id\": 4,\n  \"judul\": \"Kondisi toilet gedung F rusak\",\n  \"kategori\": \"Fasilitas\",      // Fasilitas | Nilai | Lingkungan | Kesehatan\n  \"deskripsi\": \"Toilet lantai 1 tidak menyala sejak pagi\",\n  \"status\": \"diajukan\",         // diajukan -> diproses -> selesai\n  \"mahasiswaId\": \"MHS0001\",     // diisi server dari token\n  \"createdAt\": \"2026-11-19T04:15:21.379Z\",\n  \"updatedAt\": \"2026-11-19T04:15:21.379Z\"\n}",
+      "style": "Kode"
+    },
+    {
+      "type": "paragraph",
+      "text": "Hanya pengaduan berstatus diajukan yang boleh diubah (PUT) atau dihapus pemiliknya. Perubahan status hanya oleh administrator."
+    },
+    {
+      "type": "heading",
+      "text": "3.3 Format respons dan error",
+      "level": 2
+    },
+    {
+      "type": "paragraph",
+      "text": "Sukses : { \"success\": true,  \"data\": { ... } }\nError  : { \"success\": false, \"error\": { \"code\": \"VALIDATION_ERROR\", \"message\": \"Judul wajib diisi\" }, \"traceId\": \"...\" }",
+      "style": "Kode"
+    },
+    {
+      "type": "paragraph",
+      "text": "Kode status yang dipakai: 200 OK, 201 Created, 204 No Content, 400 VALIDATION_ERROR, 401 UNAUTHORIZED/TOKEN_EXPIRED, 403 FORBIDDEN, 404 NOT_FOUND, 415 UNSUPPORTED_MEDIA_TYPE, 429 RATE_LIMITED."
+    },
+    {
+      "type": "heading",
+      "text": "4. Keamanan",
+      "level": 1
+    },
+    {
+      "type": "heading",
+      "text": "4.1 Matriks keamanan",
+      "level": 2
+    },
+    {
+      "type": "table",
+      "header": [
+        "Kontrol",
+        "Penerapan",
+        "Berkas"
+      ],
+      "rows": [
+        [
+          "Penyimpanan password",
+          "Salt acak 16 byte + scrypt (N=16384, r=8, p=1, keylen=64), verifikasi timingSafeEqual. Tidak ada plaintext.",
+          "src/repositories/userRepository.cjs"
+        ],
+        [
+          "Token sesi",
+          "Opaque crypto.randomBytes(32) menjadi 64 hex; server hanya menyimpan digest SHA-256; TTL 60 menit",
+          "src/services/authService.cjs"
+        ],
+        [
+          "Throttle login",
+          "Maksimal 5 kegagalan per IP per 60 detik -> 429 RATE_LIMITED; counter reset saat login sukses",
+          "src/services/authService.cjs"
+        ],
+        [
+          "Header keamanan",
+          "X-Content-Type-Options nosniff, X-Frame-Options DENY, Referrer-Policy no-referrer, Cache-Control no-store; x-powered-by dimatikan",
+          "src/middleware/securityHeaders.cjs"
+        ],
+        [
+          "Validasi input",
+          "Content-Type wajib JSON (415), body maksimal 16kb, allow-list field (field asing -> 400), validasi tipe/panjang/enum",
+          "src/middleware/validation.cjs"
+        ],
+        [
+          "Otorisasi",
+          "Peran dan kepemilikan data diperiksa di service sebelum repository dipanggil",
+          "src/services/pengaduanService.cjs"
+        ],
+        [
+          "Batas jaringan",
+          "Listener hanya 127.0.0.1:3000 (loopback), tidak terbuka ke jaringan lab",
+          "server.cjs, src/config.cjs"
+        ]
+      ],
+      "style": "Table Grid",
+      "header_bold": true
+    },
+    {
+      "type": "heading",
+      "text": "4.2 Matriks hak akses per aktor",
+      "level": 2
+    },
+    {
+      "type": "table",
+      "header": [
+        "Aktor",
+        "Auth & profil",
+        "Pengaduan",
+        "Ditolak"
+      ],
+      "rows": [
+        [
+          "Mahasiswa",
+          "Login dan profil sendiri",
+          "Hanya pengaduan miliknya (NIM sendiri); boleh membuat dan mengubah selama status diajukan",
+          "403 saat menyentuh data orang lain, mengubah status, atau menghapus"
+        ],
+        [
+          "Administrator",
+          "Login dan profil sendiri",
+          "Semua pengaduan: baca, ubah, hapus, ubah status",
+          "Tidak membuat pengaduan atas nama mahasiswa"
+        ]
+      ],
+      "style": "Table Grid",
+      "header_bold": true
+    },
+    {
+      "type": "heading",
+      "text": "5. Hasil pengujian",
+      "level": 1
+    },
+    {
+      "type": "paragraph",
+      "text": "Seluruh tes dijalankan terhadap server yang berjalan (http://127.0.0.1:3000) dengan skrip tests/run-tests.cjs. Hasil: 17 dari 17 skenario PASS (12 skenario wajib pada poin 1–12, ditambah 5 skenario keamanan pada poin 13–17). Waktu eksekusi tercatat 2026-11-19T04:15:21.771Z."
+    },
+    {
+      "type": "table",
+      "header": [
+        "No",
+        "Skenario",
+        "Harapan",
+        "Aktual",
+        "Status"
+      ],
+      "rows": [
+        [
+          "1",
+          "Login dengan kredensial benar",
+          "200, token diterima",
+          "200",
+          "PASS"
+        ],
+        [
+          "2",
+          "Login dengan password salah",
+          "401",
+          "401",
+          "PASS"
+        ],
+        [
+          "3",
+          "Akses endpoint terlindungi tanpa token",
+          "401",
+          "401",
+          "PASS"
+        ],
+        [
+          "4",
+          "Akses menggunakan token tidak valid",
+          "401",
+          "401",
+          "PASS"
+        ],
+        [
+          "5",
+          "Mahasiswa membuat pengaduan valid",
+          "201",
+          "201",
+          "PASS"
+        ],
+        [
+          "6",
+          "Mahasiswa membaca pengaduan sendiri",
+          "200",
+          "200",
+          "PASS"
+        ],
+        [
+          "7",
+          "Mahasiswa mencoba membaca pengaduan orang lain",
+          "403",
+          "403",
+          "PASS"
+        ],
+        [
+          "8",
+          "Mahasiswa mengubah status pengaduan",
+          "403",
+          "403",
+          "PASS"
+        ],
+        [
+          "9",
+          "Admin melihat seluruh pengaduan",
+          "200",
+          "200",
+          "PASS"
+        ],
+        [
+          "10",
+          "Admin memperbarui status pengaduan",
+          "200",
+          "200",
+          "PASS"
+        ],
+        [
+          "11",
+          "Membuat pengaduan dengan field wajib kosong",
+          "400",
+          "400",
+          "PASS"
+        ],
+        [
+          "12",
+          "Mengakses ID pengaduan yang tidak ditemukan",
+          "404",
+          "404",
+          "PASS"
+        ],
+        [
+          "13",
+          "Membuat pengaduan dengan field yang tidak diperbolehkan",
+          "400",
+          "400",
+          "PASS"
+        ],
+        [
+          "14",
+          "Request dengan Content-Type bukan JSON",
+          "415",
+          "415",
+          "PASS"
+        ],
+        [
+          "15",
+          "Mahasiswa mengubah pengaduan yang bukan status diajukan",
+          "403",
+          "403",
+          "PASS"
+        ],
+        [
+          "16",
+          "Admin mencoba menghapus pengaduan milik mahasiswa",
+          "403",
+          "403",
+          "PASS"
+        ],
+        [
+          "17",
+          "Mahasiswa membaca profil sendiri via token",
+          "200",
+          "200",
+          "PASS"
+        ]
+      ],
+      "style": "Table Grid",
+      "header_bold": true
+    },
+    {
+      "type": "heading",
+      "text": "6. Bukti layar per skenario",
+      "level": 1
+    },
+    {
+      "type": "paragraph",
+      "text": "Tangkapan layar diambil otomatis dari docs/hasil-uji.html yang dibangun dari docs/hasil-uji.json. Header Authorization, password, dan token disamarkan sebelum capture sehingga bukti aman dibagikan."
+    },
+    {
+      "type": "image",
+      "path": "C:\\Users\\USER\\Desktop\\WSE_UTS\\simadu-api\\docs\\bukti-01.png",
+      "width_mm": 168
+    },
+    {
+      "type": "paragraph",
+      "text": "Gambar poin 01. Login dengan kredensial benar — harapan 200, token diterima, aktual 200, status PASS.",
+      "style": "Keterangan"
+    },
+    {
+      "type": "image",
+      "path": "C:\\Users\\USER\\Desktop\\WSE_UTS\\simadu-api\\docs\\bukti-02.png",
+      "width_mm": 168
+    },
+    {
+      "type": "paragraph",
+      "text": "Gambar poin 02. Login dengan password salah — harapan 401, aktual 401, status PASS.",
+      "style": "Keterangan"
+    },
+    {
+      "type": "image",
+      "path": "C:\\Users\\USER\\Desktop\\WSE_UTS\\simadu-api\\docs\\bukti-03.png",
+      "width_mm": 168
+    },
+    {
+      "type": "paragraph",
+      "text": "Gambar poin 03. Akses endpoint terlindungi tanpa token — harapan 401, aktual 401, status PASS.",
+      "style": "Keterangan"
+    },
+    {
+      "type": "image",
+      "path": "C:\\Users\\USER\\Desktop\\WSE_UTS\\simadu-api\\docs\\bukti-04.png",
+      "width_mm": 168
+    },
+    {
+      "type": "paragraph",
+      "text": "Gambar poin 04. Akses menggunakan token tidak valid — harapan 401, aktual 401, status PASS.",
+      "style": "Keterangan"
+    },
+    {
+      "type": "image",
+      "path": "C:\\Users\\USER\\Desktop\\WSE_UTS\\simadu-api\\docs\\bukti-05.png",
+      "width_mm": 168
+    },
+    {
+      "type": "paragraph",
+      "text": "Gambar poin 05. Mahasiswa membuat pengaduan valid — harapan 201, aktual 201, status PASS.",
+      "style": "Keterangan"
+    },
+    {
+      "type": "image",
+      "path": "C:\\Users\\USER\\Desktop\\WSE_UTS\\simadu-api\\docs\\bukti-06.png",
+      "width_mm": 168
+    },
+    {
+      "type": "paragraph",
+      "text": "Gambar poin 06. Mahasiswa membaca pengaduan sendiri — harapan 200, aktual 200, status PASS.",
+      "style": "Keterangan"
+    },
+    {
+      "type": "image",
+      "path": "C:\\Users\\USER\\Desktop\\WSE_UTS\\simadu-api\\docs\\bukti-07.png",
+      "width_mm": 168
+    },
+    {
+      "type": "paragraph",
+      "text": "Gambar poin 07. Mahasiswa mencoba membaca pengaduan orang lain — harapan 403, aktual 403, status PASS.",
+      "style": "Keterangan"
+    },
+    {
+      "type": "image",
+      "path": "C:\\Users\\USER\\Desktop\\WSE_UTS\\simadu-api\\docs\\bukti-08.png",
+      "width_mm": 168
+    },
+    {
+      "type": "paragraph",
+      "text": "Gambar poin 08. Mahasiswa mengubah status pengaduan — harapan 403, aktual 403, status PASS.",
+      "style": "Keterangan"
+    },
+    {
+      "type": "image",
+      "path": "C:\\Users\\USER\\Desktop\\WSE_UTS\\simadu-api\\docs\\bukti-09.png",
+      "width_mm": 168
+    },
+    {
+      "type": "paragraph",
+      "text": "Gambar poin 09. Admin melihat seluruh pengaduan — harapan 200, aktual 200, status PASS.",
+      "style": "Keterangan"
+    },
+    {
+      "type": "image",
+      "path": "C:\\Users\\USER\\Desktop\\WSE_UTS\\simadu-api\\docs\\bukti-10.png",
+      "width_mm": 168
+    },
+    {
+      "type": "paragraph",
+      "text": "Gambar poin 10. Admin memperbarui status pengaduan — harapan 200, aktual 200, status PASS.",
+      "style": "Keterangan"
+    },
+    {
+      "type": "image",
+      "path": "C:\\Users\\USER\\Desktop\\WSE_UTS\\simadu-api\\docs\\bukti-11.png",
+      "width_mm": 168
+    },
+    {
+      "type": "paragraph",
+      "text": "Gambar poin 11. Membuat pengaduan dengan field wajib kosong — harapan 400, aktual 400, status PASS.",
+      "style": "Keterangan"
+    },
+    {
+      "type": "image",
+      "path": "C:\\Users\\USER\\Desktop\\WSE_UTS\\simadu-api\\docs\\bukti-12.png",
+      "width_mm": 168
+    },
+    {
+      "type": "paragraph",
+      "text": "Gambar poin 12. Mengakses ID pengaduan yang tidak ditemukan — harapan 404, aktual 404, status PASS.",
+      "style": "Keterangan"
+    },
+    {
+      "type": "image",
+      "path": "C:\\Users\\USER\\Desktop\\WSE_UTS\\simadu-api\\docs\\bukti-13.png",
+      "width_mm": 168
+    },
+    {
+      "type": "paragraph",
+      "text": "Gambar poin 13. Membuat pengaduan dengan field yang tidak diperbolehkan — harapan 400, aktual 400, status PASS.",
+      "style": "Keterangan"
+    },
+    {
+      "type": "image",
+      "path": "C:\\Users\\USER\\Desktop\\WSE_UTS\\simadu-api\\docs\\bukti-14.png",
+      "width_mm": 168
+    },
+    {
+      "type": "paragraph",
+      "text": "Gambar poin 14. Request dengan Content-Type bukan JSON — harapan 415, aktual 415, status PASS.",
+      "style": "Keterangan"
+    },
+    {
+      "type": "image",
+      "path": "C:\\Users\\USER\\Desktop\\WSE_UTS\\simadu-api\\docs\\bukti-15.png",
+      "width_mm": 168
+    },
+    {
+      "type": "paragraph",
+      "text": "Gambar poin 15. Mahasiswa mengubah pengaduan yang bukan status diajukan — harapan 403, aktual 403, status PASS.",
+      "style": "Keterangan"
+    },
+    {
+      "type": "image",
+      "path": "C:\\Users\\USER\\Desktop\\WSE_UTS\\simadu-api\\docs\\bukti-16.png",
+      "width_mm": 168
+    },
+    {
+      "type": "paragraph",
+      "text": "Gambar poin 16. Admin mencoba menghapus pengaduan milik mahasiswa — harapan 403, aktual 403, status PASS.",
+      "style": "Keterangan"
+    },
+    {
+      "type": "image",
+      "path": "C:\\Users\\USER\\Desktop\\WSE_UTS\\simadu-api\\docs\\bukti-17.png",
+      "width_mm": 168
+    },
+    {
+      "type": "paragraph",
+      "text": "Gambar poin 17. Mahasiswa membaca profil sendiri via token — harapan 200, aktual 200, status PASS.",
+      "style": "Keterangan"
+    },
+    {
+      "type": "heading",
+      "text": "7. Dokumentasi API (OpenAPI 3.1 + Swagger UI)",
+      "level": 1
+    },
+    {
+      "type": "image",
+      "path": "C:\\Users\\USER\\Desktop\\WSE_UTS\\simadu-api\\docs\\bukti-swagger-ui.png",
+      "width_mm": 168
+    },
+    {
+      "type": "paragraph",
+      "text": "Gambar Swagger UI di /docs: 9 operasi dalam 2 tag (Auth dan Pengaduan) dengan skema bearerAuth.",
+      "style": "Keterangan"
+    },
+    {
+      "type": "paragraph",
+      "text": "Spesifikasi tunggal berada di src/openapi.cjs dan dihasilkan ulang ke docs/openapi.json melalui node scripts/generate-openapi.cjs. Endpoint /openapi.json menyajikan kontrak yang sama untuk konsumen mesin."
+    },
+    {
+      "type": "heading",
+      "text": "8. Jawaban 10 pertanyaan demonstrasi",
+      "level": 1
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "1. ",
+          "bold": true
+        },
+        {
+          "text": "Apakah password disimpan plaintext?",
+          "bold": true
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "Tidak. Salt acak 16 byte + hash scrypt (N=16384, r=8, p=1, keylen=64); nilai asli tidak pernah ditulis ke penyimpanan maupun log.",
+      "style": "Jawaban"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "2. ",
+          "bold": true
+        },
+        {
+          "text": "Apakah seluruh endpoint memerlukan autentikasi?",
+          "bold": true
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "Tidak. /health, /docs, /openapi.json, dan POST /api/auth/login publik. Delapan operasi lain memerlukan header Authorization: Bearer <token>.",
+      "style": "Jawaban"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "3. ",
+          "bold": true
+        },
+        {
+          "text": "Bagaimana klien mengetahui jenis autentikasi?",
+          "bold": true
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "Dari OpenAPI: components.securitySchemes.bearerAuth bertipe http dengan skema bearer, dipasang global pada security; Swagger UI menampilkan tombol Authorize.",
+      "style": "Jawaban"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "4. ",
+          "bold": true
+        },
+        {
+          "text": "Apakah tersedia dokumentasi interaktif?",
+          "bold": true
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "Ya. Swagger UI di /docs dan spesifikasi di /openapi.json (OpenAPI 3.1). Setiap operasi dapat dicoba lewat Try it out.",
+      "style": "Jawaban"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "5. ",
+          "bold": true
+        },
+        {
+          "text": "Bagaimana klien memperoleh token?",
+          "bold": true
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "POST /api/auth/login dengan {username, password} menghasilkan 200 berisi {token, tokenType, expiresIn, expiresAt, user}. Token dikirim pada header Authorization.",
+      "style": "Jawaban"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "6. ",
+          "bold": true
+        },
+        {
+          "text": "Apakah token berlaku terbatas?",
+          "bold": true
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "Ya. Token opaque 64 hex dengan TTL 60 menit (TOKEN_TTL_MINUTES). Setelah kedaluwarsa muncul 401 TOKEN_EXPIRED; logout mencabut token. Tidak ada refresh token.",
+      "style": "Jawaban"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "7. ",
+          "bold": true
+        },
+        {
+          "text": "Apakah password memakai hashing?",
+          "bold": true
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "Ya, memakai scrypt dari modul node:crypto. bcrypt atau argon2 tidak dipakai agar tidak menambah dependency native.",
+      "style": "Jawaban"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "8. ",
+          "bold": true
+        },
+        {
+          "text": "Apakah tersedia rate limiting?",
+          "bold": true
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "Ya pada login: maksimal 5 kegagalan per IP per 60 detik menghasilkan 429 RATE_LIMITED; counter direset setelah login berhasil. Belum ada rate limit global per endpoint.",
+      "style": "Jawaban"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "9. ",
+          "bold": true
+        },
+        {
+          "text": "Apakah tersedia HTTPS?",
+          "bold": true
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "Belum. Layanan berjalan HTTP di loopback 127.0.0.1:3000. Untuk produksi, TLS dipasang di reverse proxy (nginx atau Caddy) di depan aplikasi.",
+      "style": "Jawaban"
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "10. ",
+          "bold": true
+        },
+        {
+          "text": "Apakah token berupa JWT?",
+          "bold": true
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "Bukan. Token opaque acak tanpa payload dan server menyimpan digest-nya. Dipilih untuk kesederhanaan lab sekaligus memudahkan pencabutan.",
+      "style": "Jawaban"
+    },
+    {
+      "type": "heading",
+      "text": "9. Kendala dan batasan",
+      "level": 1
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "Penyimpanan in-memory — data hilang saat server di-restart; adapter PostgreSQL/MySQL belum diterapkan.",
+        "Belum HTTPS/TLS — hanya HTTP loopback; enkripsi transport belum diuji pada tugas ini.",
+        "Rate limit hanya pada login — belum ada kuota global per endpoint atau per pengguna.",
+        "Tanpa MFA dan audit log — autentikasi satu faktor dan tidak ada jejak operasi administrator.",
+        "Tanpa refresh token — pengguna harus login ulang setiap 60 menit.",
+        "Belum ada pagination/filter lanjutan pada daftar pengaduan, hanya pemisahan berdasarkan peran."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "10. Cara menjalankan dan memverifikasi",
+      "level": 1
+    },
+    {
+      "type": "paragraph",
+      "text": "cd simadu-api\nnpm install --save-exact        # express 5.3.0 + swagger-ui-express 5.0.1\nnode server.cjs                 # http://127.0.0.1:3000\n\nnode scripts/generate-openapi.cjs   # tulis docs/openapi.json\nnode tests/run-tests.cjs            # 17 skenario -> 17/17 PASS\nnode scripts/render-evidence.cjs    # docs/hasil-uji.html",
+      "style": "Kode"
+    },
+    {
+      "type": "paragraph",
+      "text": "Berkas bukti: docs/bukti-01.png sampai docs/bukti-17.png, docs/bukti-ringkasan-17-poin.png, docs/bukti-arsitektur.png, dan docs/bukti-swagger-ui.png."
+    }
+  ]
+}
